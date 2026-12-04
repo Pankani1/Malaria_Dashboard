@@ -17,7 +17,7 @@ A data science and public health portfolio project demonstrating:
 - **Data provenance** — every metric traceable to its source with full methodology
 - **Data classification** — OBSERVED / ESTIMATED / CALCULATED / PREDICTED distinction throughout
 
-> ⚠️ **Development Notice:** This platform currently uses **synthetic/simulated data** generated to approximate Ghana epidemiological patterns. Case counts DO NOT represent real public health statistics. See [DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
 
 ---
 
