@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env.local
+__pycache__/
+*.pyc
+ml-service/venv/
+ml-service/.venv/
+ml-service/app/models/*.joblib
+data/*.csv
+data/cell_images/
