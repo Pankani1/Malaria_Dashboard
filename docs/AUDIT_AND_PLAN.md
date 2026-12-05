@@ -24,7 +24,7 @@
 | WHO adapter wrote estimates into reported-case columns and generated made-up "WHO" values | Code review | Blocked and removed |
 
 ## Behaviour changes to expect
-- Cases, alerts, patients, stock and interventions pages show nothing until sign-in exists.
+- Cases, alerts, patients, stock and interventions pages require a staff sign-in at `/login`.
 - Risk screening and blood smear pages are kept but removed from the menu and home page (assumption: set aside, not deleted).
 - SMS button, age filter, demographic chart and static recommendations are gone from the dashboard: they used hard-coded content.
 - The forecast horizon is now 1 to 12 months.
@@ -39,7 +39,7 @@
 - WHO indicator codes in the adapter are unverified.
 
 ## Plan
-1. **Sign-in and roles:** Supabase Auth, middleware, `/login`, first admin.
+1. **Sign-in and roles:** built (`/login`, middleware, `/admin`). Still to check against your real Supabase project. No password reset yet.
 2. **Schema:** districts, facilities, indicators, population observations, datasets, model metrics; region IDs instead of names; storage buckets.
 3. **Real data:** WHO GHO (estimates stored separately), CHIRPS, ERA5, GSS population; each with a `data_imports` record. GHS/DHIS2 only through authorised exports.
 4. **Pipeline and ML:** load into Supabase, serve from it, store `model_runs` and `predictions`.

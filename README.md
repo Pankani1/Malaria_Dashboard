@@ -78,6 +78,15 @@ cp .env.example .env.local
 -- supabase/migrations/002_security_and_provenance_fixes.sql
 ```
 
+### Staff accounts
+There is no public sign-up. In Supabase: **Authentication > Providers > Email**, turn off new sign-ups, then add the user under **Authentication > Users**. Make the first administrator in the SQL Editor:
+
+```sql
+insert into profiles (id, email, role)
+select id, email, 'admin' from auth.users where email = 'you@example.com'
+on conflict (id) do update set role = 'admin';
+```
+
 ### 3. Generate development data
 ```bash
 python data/generate_datasets.py
@@ -275,6 +284,6 @@ See [.env.example](.env.example) for all required variables.
 ## Known Limitations
 
 1. **Synthetic data only.** No GHS, WHO, CHIRPS or ERA5 values are loaded.
-2. **No login page yet.** The database now restricts the older record pages (cases, alerts, patients, stock, interventions) to signed-in staff, so they show nothing until sign-in is built.
+2. **Staff sign-in is basic.** No password reset or in-app user management.
 3. **No map, districts or admin area yet.**
 4. **Next.js 14** still has published advisories that need a major-version upgrade.
