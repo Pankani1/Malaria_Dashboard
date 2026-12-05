@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 WHO_GHO_BASE_URL = "https://ghoapi.azureedge.net/api"
 
 # WHO malaria indicators for Ghana
+# TODO: these codes are unverified. Check each against GET /api/Indicator before use.
 # From: https://www.who.int/data/gho/data/themes/malaria
 WHO_MALARIA_INDICATORS = {
     'MALARIA_ESTCASES': 'Estimated malaria cases',
@@ -132,13 +133,12 @@ class WHODataAdapter:
                     'age_group': 'all',
                 }
                 
-                # Map indicator to appropriate column
-                if 'ESTCASES' in indicator_name and 'CI' not in indicator_name:
-                    obs['confirmed_cases'] = self._safe_int(value)
-                elif 'ESTDEATHS' in indicator_name and 'CI' not in indicator_name:
-                    obs['malaria_deaths'] = self._safe_int(value)
-                elif 'REPCASE' in indicator_name:
-                    obs['reported_cases'] = self._safe_int(value)
+                # Only WHO's *reported* counts have a column. Estimates must never be
+                # written into confirmed_cases or malaria_deaths (observed fields).
+                if 'REPCASE' not in indicator_name:
+                    raise NotImplementedError(
+                        'WHO estimates need their own indicator/value storage before import')
+                obs['reported_cases'] = self._safe_int(value)
                 
                 rows.append(obs)
                 
@@ -148,28 +148,6 @@ class WHODataAdapter:
         
         return rows
     
-    def create_example_who_csv(self, output_path: Path) -> None:
-        """
-        Create an example WHO data CSV structure for documentation.
-        Shows the expected format for WHO WMR data imports.
-        """
-        example_data = {
-            'Country': ['Ghana'] * 8,
-            'ISO3': ['GHA'] * 8,
-            'Year': [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022],
-            'Indicator': ['MALARIA_ESTCASES'] * 8,
-            'IndicatorName': ['Estimated malaria cases'] * 8,
-            'Value': [10800000, 10200000, 9600000, 9100000, 8700000, 9300000, 8900000, 8500000],
-            'LowerBound': [8100000, 7700000, 7200000, 6900000, 6600000, 7000000, 6700000, 6400000],
-            'UpperBound': [14100000, 13300000, 12500000, 11900000, 11300000, 12100000, 11600000, 11100000],
-            'DataType': ['ESTIMATED'] * 8,
-            'Notes': ['WHO WMR 2023 — modelled estimate'] * 8,
-        }
-        df = pd.DataFrame(example_data)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(output_path, index=False)
-        logger.info(f"Example WHO CSV written to {output_path}")
-
     @staticmethod
     def _safe_int(val) -> Optional[int]:
         try:
@@ -186,7 +164,7 @@ def fetch_who_ghana_data() -> Optional[pd.DataFrame]:
     adapter = WHODataAdapter()
     all_rows = []
     
-    for indicator_code, indicator_name in list(WHO_MALARIA_INDICATORS.items())[:3]:
+    for indicator_code, indicator_name in [(c, n) for c, n in WHO_MALARIA_INDICATORS.items() if 'REPCASE' in c]:
         df = adapter.fetch_from_gho_api(indicator_code)
         if df is not None:
             rows = adapter.normalize_for_db(df, indicator_code)
@@ -216,8 +194,3 @@ if __name__ == '__main__':
         print("\nWHO API unavailable or returned no data.")
         print("For production: download WHO WMR data from:")
         print("  https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2023")
-        
-        # Create example file
-        example_path = Path('data/who_example_format.csv')
-        WHODataAdapter().create_example_who_csv(example_path)
-        print(f"\nExample CSV format written to: {example_path}")

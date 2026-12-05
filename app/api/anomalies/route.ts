@@ -13,7 +13,8 @@ const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const region = searchParams.get('region') || null;
-  const severity = searchParams.get('severity') || null;
+  const requested = searchParams.get('severity');
+  const severity = (['minor', 'moderate', 'major'] as const).find(s => s === requested) ?? null;
 
   try {
     const supabase = createClient();
@@ -52,8 +53,9 @@ export async function GET(request: NextRequest) {
       if (mlRes.ok) {
         const mlData = await mlRes.json();
         return NextResponse.json({
-          data: mlData,
+          data: mlData.anomalies,
           meta: {
+            method_description: mlData.method_description,
             source: 'fastapi-ml-service',
             note: 'Statistical anomalies detected — not confirmed outbreak declarations',
             generated_at: new Date().toISOString(),

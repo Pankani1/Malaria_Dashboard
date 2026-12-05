@@ -8,15 +8,15 @@ from the synthetic ghana_malaria_monthly.csv for development.
 For production: replace with actual CHIRPS/ERA5 data from Supabase.
 """
 
-from pathlib import Path
 from typing import Optional
 import pandas as pd
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
+from app import data
+
 router = APIRouter()
 
-DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "ghana_malaria_monthly.csv"
 
 
 class EnvironmentalPoint(BaseModel):
@@ -25,7 +25,7 @@ class EnvironmentalPoint(BaseModel):
     rainfall_mm: float
     temp_c: float
     humidity_percent: float
-    classification: str = "OBSERVED"
+    classification: str = "ESTIMATED"  # generated, not measured
     source: str = "Synthetic CHIRPS-like (development)"
 
 
@@ -41,14 +41,14 @@ def get_environment(
     start: str = Query("2023-01", description="Start period YYYY-MM"),
     end: str = Query("2026-12", description="End period YYYY-MM"),
 ):
-    if not DATA_PATH.exists():
+    if not data.MONTHLY_CSV.exists():
         return EnvironmentResponse(
             data=[],
             region=region,
             note="No data file found. Run: python data/generate_datasets.py",
         )
 
-    df = pd.read_csv(DATA_PATH)
+    df = pd.read_csv(data.MONTHLY_CSV)
     
     if region and region not in ["All Ghana", "Ghana"]:
         df = df[df["region"] == region]

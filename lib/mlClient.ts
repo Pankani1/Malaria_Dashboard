@@ -33,7 +33,6 @@ export interface HistoryPoint {
   cases: number;
   rainfall_mm: number;
   temp_c: number;
-  risk_level: string;
 }
 
 export interface ForecastPoint {
@@ -41,14 +40,23 @@ export interface ForecastPoint {
   predictedCases: number;
   lower: number;
   upper: number;
-  risk_level: string;
 }
 
 export interface ForecastResponse {
   region: string;
+  classification: 'PREDICTED';
+  data_is_synthetic: boolean;
   history: HistoryPoint[];
   forecast: ForecastPoint[];
-  r2_score: number;
+  model: string;
+  training_period: string;
+  metrics: {
+    test: { mae: number; rmse: number; mape: number | null };
+    test_period: string;
+    validation_mae_by_model: Record<string, number>;
+    interval_level: number;
+    interval_test_coverage: number;
+  };
 }
 
 export interface RegionRiskItem {

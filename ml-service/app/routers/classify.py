@@ -40,7 +40,7 @@ def _preprocess(image_b64: str) -> np.ndarray:
 
 @router.post("", response_model=ClassifyResponse)
 def classify(req: ClassifyRequest):
-    features = _preprocess(req.imageBase64)
+    features = _preprocess(req.imageBase64.split(",", 1)[-1])  # accept data URLs
     model = _load_model()
 
     if model is not None:
@@ -49,8 +49,5 @@ def classify(req: ClassifyRequest):
         idx = int(np.argmax(proba))
         return {"label": classes[idx], "confidence": float(proba[idx])}
 
-    # Fallback before a real model is trained: deterministic placeholder
-    # based on average pixel intensity, purely so the endpoint responds.
-    avg_intensity = float(features.mean())
-    label = "parasitized" if avg_intensity < 0.5 else "uninfected"
-    return {"label": label, "confidence": 0.55}
+    # Never return a made-up diagnosis.
+    raise HTTPException(status_code=503, detail="No trained classifier is available")

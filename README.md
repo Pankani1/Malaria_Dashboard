@@ -11,7 +11,7 @@
 A data science and public health portfolio project demonstrating:
 
 - **Malaria surveillance analytics** — regional trends, demographics, seasonal patterns
-- **ML forecasting** — Gradient Boosting time-series prediction with confidence intervals
+- **Forecasting** — seasonal naive, ridge and gradient boosting compared by time-ordered backtest, with empirical prediction intervals
 - **Statistical anomaly detection** — z-score based potential anomaly identification  
 - **Environmental correlation** — rainfall/temperature vs. malaria case analysis
 - **Data provenance** — every metric traceable to its source with full methodology
@@ -72,8 +72,10 @@ cp .env.example .env.local
 
 ### 2. Database setup
 ```sql
--- Run in Supabase SQL Editor:
+-- Run in the Supabase SQL Editor, in this order:
+-- supabase/schema.sql
 -- supabase/migrations/001_intelligence_schema.sql
+-- supabase/migrations/002_security_and_provenance_fixes.sql
 ```
 
 ### 3. Generate development data
@@ -213,8 +215,6 @@ malaria-dashboard/
 | Ghana Population Projections | Ghana Statistical Service | ESTIMATED | Regional / Annual |
 | ML Gradient Boosting Forecast | Internal | PREDICTED | Regional / Monthly |
 
-See [DATA_SOURCES.md](docs/DATA_SOURCES.md) for full documentation.
-
 ---
 
 ## API Endpoints
@@ -244,13 +244,23 @@ See [DATA_SOURCES.md](docs/DATA_SOURCES.md) for full documentation.
 
 ## Forecasting Model
 
-- **Algorithm:** Gradient Boosting Regressor (scikit-learn)
-- **Features:** Month (sin/cos cyclical), rainfall lag-1, case lags (1, 2, 12 months), region encoding
-- **Split:** Chronological 80/20 — NOT randomly shuffled
-- **Evaluation:** R², MAE, RMSE
-- **Training data:** Synthetic 8-year monthly regional dataset
+- **Candidates:** seasonal naive, ridge regression on lags, gradient boosting on lags
+- **Features:** case lags 1, 2, 3, 12 and calendar month (no future information)
+- **Selection:** lowest MAE on a 24-month rolling-origin validation window
+- **Reported accuracy:** MAE, RMSE, MAPE on the following 12 months
+- **Intervals:** 80% empirical error quantiles, with measured test coverage
+- **Data:** synthetic. Scores say nothing about performance on real surveillance data.
 
-> See [ML_METHODOLOGY.md](docs/ML_METHODOLOGY.md) for full model documentation.
+## Tests
+
+```bash
+pip install -r ml-service/requirements.txt pytest "httpx<0.28"   # Python 3.10 to 3.12
+cd ml-service && python -m pytest tests
+# Database rules (local PostgreSQL + PostGIS only, never a Supabase project):
+supabase/tests/run.sh
+```
+
+See [docs/AUDIT_AND_PLAN.md](docs/AUDIT_AND_PLAN.md) for what is fixed and what remains.
 
 ---
 
@@ -264,22 +274,7 @@ See [.env.example](.env.example) for all required variables.
 
 ## Known Limitations
 
-1. **Synthetic data** — no real GHS surveillance data integrated yet
-2. **No authentication implemented** — Supabase Auth scaffolded but not wired
-3. **ML model trained on synthetic data** — performance on real data unvalidated
-4. **No PostGIS boundaries loaded** — geographic columns exist but no GeoJSON ingested
-5. **No WHO API integration yet** — WHO adapter implemented but not running automatically
-6. **Prediction intervals are approximate** — GBM doesn't produce native intervals; using ±18% envelope
-
----
-
-## Recommended Next Steps
-
-1. Obtain authorized GHS HMIS data access → replace synthetic data
-2. Integrate WHO GHO API (`python/ingestion/who_adapter.py`)
-3. Load Ghana administrative boundary GeoJSON into PostGIS
-4. Implement Supabase Auth login page
-5. Add SARIMA/statsmodels seasonal model as additional baseline
-6. Load real CHIRPS rainfall data
-7. Validate ML model against real surveillance data before any operational use
-8. Implement proper prediction intervals (quantile regression forests)
+1. **Synthetic data only.** No GHS, WHO, CHIRPS or ERA5 values are loaded.
+2. **No login page yet.** The database now restricts the older record pages (cases, alerts, patients, stock, interventions) to signed-in staff, so they show nothing until sign-in is built.
+3. **No map, districts or admin area yet.**
+4. **Next.js 14** still has published advisories that need a major-version upgrade.

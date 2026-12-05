@@ -1,12 +1,11 @@
-from pathlib import Path
 import pandas as pd
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from app import data
+
 router = APIRouter()
 
-DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "ghana_malaria_monthly.csv"
-DEMO_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "ghana_demographics.csv"
 
 
 class RegionRisk(BaseModel):
@@ -27,7 +26,7 @@ class RiskAssessmentResponse(BaseModel):
 
 @router.get("", response_model=RiskAssessmentResponse)
 def get_risk_assessment():
-    if not DATA_PATH.exists():
+    if not data.MONTHLY_CSV.exists():
         # Fallback response
         return {
             "regions": [],
@@ -35,8 +34,8 @@ def get_risk_assessment():
             "total_national_cases": 0
         }
 
-    df = pd.read_csv(DATA_PATH)
-    demo_df = pd.read_csv(DEMO_PATH) if DEMO_PATH.exists() else None
+    df = pd.read_csv(data.MONTHLY_CSV)
+    demo_df = pd.read_csv(data.DEMOGRAPHICS_CSV) if data.DEMOGRAPHICS_CSV.exists() else None
 
     # Get most recent 12 months
     latest_year = df["year"].max()

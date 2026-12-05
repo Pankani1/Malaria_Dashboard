@@ -1,88 +1,50 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/server';
 
-// Server-side Supabase client (uses env vars directly)
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
+// Sends a real SMS, so it requires a signed-in analyst or admin.
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { region, phone, riskLevel, predictedCases } = body;
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
+  const { data: staff } = await supabase.rpc('is_staff');
+  if (staff !== true) return NextResponse.json({ error: 'Not authorised' }, { status: 403 });
 
-    if (!region || !phone) {
-      return NextResponse.json(
-        { error: 'Region and phone number are required.' },
-        { status: 400 }
-      );
-    }
-
-    const accountSid = process.env.TWILIO_ACCOUNT_SID;
-    const authToken = process.env.TWILIO_AUTH_TOKEN;
-    const fromPhone = process.env.TWILIO_PHONE_NUMBER;
-
-    const alertMessage = `🚨 MALARIA OUTBREAK WARNING (${region.toUpperCase()}) 🚨\nRisk Level: ${riskLevel || 'HIGH'}. \nProjected Monthly Cases: ${predictedCases ? Number(predictedCases).toLocaleString() : '18,400'}.\nAction: Deploy IRS spraying teams and verify health center ACT stocks immediately.\n- Ghana Health Service Early Warning System`;
-
-    let simulated = true;
-    let sid: string | undefined;
-
-    // Attempt live Twilio if configured
-    if (accountSid && authToken && fromPhone) {
-      simulated = false;
-      const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
-      const authHeader = 'Basic ' + Buffer.from(`${accountSid}:${authToken}`).toString('base64');
-      const params = new URLSearchParams();
-      params.append('To', phone);
-      params.append('From', fromPhone);
-      params.append('Body', alertMessage);
-
-      const res = await fetch(twilioUrl, {
-        method: 'POST',
-        headers: { 'Authorization': authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: params.toString(),
-      });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        // Log failed alert to Supabase
-        await supabase.from('alert_logs').insert([{
-          region, phone_number: phone, risk_level: riskLevel || 'HIGH',
-          predicted_cases: Number(predictedCases) || 0,
-          message_body: alertMessage, status: 'failed',
-        }]);
-        return NextResponse.json({ error: `Twilio API error: ${errText}` }, { status: res.status });
-      }
-      const data = await res.json();
-      sid = data.sid;
-    } else {
-      console.log(`[SIMULATED TWILIO SMS TO ${phone}]: ${alertMessage}`);
-    }
-
-    // Log alert to Supabase regardless of simulated/live
-    await supabase.from('alert_logs').insert([{
-      region,
-      phone_number: phone,
-      risk_level: riskLevel || 'HIGH',
-      predicted_cases: Number(predictedCases) || 0,
-      message_body: alertMessage,
-      status: 'sent',
-    }]);
-
-    return NextResponse.json({
-      success: true,
-      simulated,
-      sid,
-      message: simulated
-        ? `Alert dispatched (Simulated mode) & logged to Supabase. Target: ${phone}`
-        : `Twilio SMS dispatched to ${phone} & logged to Supabase`,
-    });
-
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: err.message || 'Internal Server Error' },
-      { status: 500 }
-    );
+  const body = await request.json().catch(() => null);
+  const region = typeof body?.region === 'string' ? body.region.slice(0, 40) : '';
+  const phone = typeof body?.phone === 'string' ? body.phone.replace(/\s/g, '') : '';
+  if (!region || !/^\+233\d{9}$/.test(phone)) {
+    return NextResponse.json({ error: 'A region and a +233 phone number are required' }, { status: 400 });
   }
+
+  const message =
+    `Malaria dashboard notice (${region}): a statistical signal needs review. ` +
+    'This is not an official outbreak declaration or a Ghana Health Service message.';
+
+  const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_PHONE_NUMBER: from } = process.env;
+  const simulated = !(sid && token && from);
+  let failed = false;
+  if (!simulated) {
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ To: phone, From: from!, Body: message }).toString(),
+    });
+    failed = !res.ok;
+  }
+
+  const { error } = await supabase.from('alert_logs').insert([{
+    region,
+    phone_number: phone,
+    risk_level: 'REVIEW',
+    predicted_cases: 0,
+    message_body: message,
+    // A simulated alert was never sent, so it is not logged as sent.
+    status: failed ? 'failed' : simulated ? 'pending' : 'sent',
+  }]);
+
+  if (failed) return NextResponse.json({ error: 'SMS provider rejected the message' }, { status: 502 });
+  return NextResponse.json({ success: true, simulated, logged: !error });
 }

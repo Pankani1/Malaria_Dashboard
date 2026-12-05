@@ -33,6 +33,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['case_reports']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['case_reports']['Insert']>;
+        Relationships: [];
       };
       alert_logs: {
         Row: {
@@ -47,6 +48,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['alert_logs']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['alert_logs']['Insert']>;
+        Relationships: [];
       };
       diagnosis_logs: {
         Row: {
@@ -59,6 +61,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['diagnosis_logs']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['diagnosis_logs']['Insert']>;
+        Relationships: [];
       };
       patient_risk_logs: {
         Row: {
@@ -75,6 +78,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['patient_risk_logs']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['patient_risk_logs']['Insert']>;
+        Relationships: [];
       };
       drug_stocks: {
         Row: {
@@ -92,6 +96,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['drug_stocks']['Row'], 'id' | 'created_at' | 'updated_at'> & { id?: string; created_at?: string; updated_at?: string };
         Update: Partial<Database['public']['Tables']['drug_stocks']['Insert']>;
+        Relationships: [];
       };
       interventions: {
         Row: {
@@ -109,6 +114,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['interventions']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['interventions']['Insert']>;
+        Relationships: [];
       };
 
       // ── New intelligence tables ──────────────────────────────
@@ -124,6 +130,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['profiles']['Row'], 'created_at' | 'updated_at'> & { created_at?: string; updated_at?: string };
         Update: Partial<Database['public']['Tables']['profiles']['Insert']>;
+        Relationships: [];
       };
       data_sources: {
         Row: {
@@ -143,11 +150,13 @@ export interface Database {
           license: string | null;
           limitations: string | null;
           is_active: boolean;
+          is_synthetic: boolean;
           created_at: string;
           updated_at: string;
         };
         Insert: Omit<Database['public']['Tables']['data_sources']['Row'], 'id' | 'created_at' | 'updated_at'> & { id?: string; created_at?: string; updated_at?: string };
         Update: Partial<Database['public']['Tables']['data_sources']['Insert']>;
+        Relationships: [];
       };
       data_imports: {
         Row: {
@@ -170,6 +179,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['data_imports']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['data_imports']['Insert']>;
+        Relationships: [];
       };
       regions: {
         Row: {
@@ -184,6 +194,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['regions']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['regions']['Insert']>;
+        Relationships: [];
       };
       malaria_observations: {
         Row: {
@@ -212,6 +223,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['malaria_observations']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['malaria_observations']['Insert']>;
+        Relationships: [{ foreignKeyName: 'malaria_observations_source_id_fkey'; columns: ['source_id']; isOneToOne: false; referencedRelation: 'data_sources'; referencedColumns: ['id'] }];
       };
       environmental_observations: {
         Row: {
@@ -234,6 +246,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['environmental_observations']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['environmental_observations']['Insert']>;
+        Relationships: [];
       };
       model_runs: {
         Row: {
@@ -252,6 +265,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['model_runs']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['model_runs']['Insert']>;
+        Relationships: [];
       };
       predictions: {
         Row: {
@@ -268,6 +282,7 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['predictions']['Row'], 'id' | 'generated_at'> & { id?: string; generated_at?: string };
         Update: Partial<Database['public']['Tables']['predictions']['Insert']>;
+        Relationships: [{ foreignKeyName: 'predictions_model_run_id_fkey'; columns: ['model_run_id']; isOneToOne: false; referencedRelation: 'model_runs'; referencedColumns: ['id'] }];
       };
       anomalies: {
         Row: {
@@ -287,10 +302,11 @@ export interface Database {
         };
         Insert: Omit<Database['public']['Tables']['anomalies']['Row'], 'id' | 'created_at'> & { id?: string; created_at?: string };
         Update: Partial<Database['public']['Tables']['anomalies']['Insert']>;
+        Relationships: [];
       };
     };
-    Views: {};
-    Functions: {};
-    Enums: {};
+    Views: { [_ in never]: never };
+    Functions: { is_staff: { Args: Record<PropertyKey, never>; Returns: boolean } };
+    Enums: { [_ in never]: never };
   };
 }

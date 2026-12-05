@@ -49,14 +49,14 @@ export default function RiskAssessmentPage() {
       if (!form.bednetUse) topFactors.push('No ITN bed net protection recorded');
       if (form.age < 15 && form.age >= 5) topFactors.push('Age 5–14 — moderate vulnerability bracket');
       resultData = { riskScore, riskLevel, topFactors };
-      setError('ML service offline — using local risk model.');
+      setError('Using a rule-based score, not a trained or clinically validated model.');
     }
 
     setResult(resultData);
 
     // Save to Supabase
     try {
-      await supabase.from('patient_risk_logs').insert([{
+      const { error: saveError } = await supabase.from('patient_risk_logs').insert([{
         age: form.age,
         region: form.region,
         fever: form.fever,
@@ -66,6 +66,7 @@ export default function RiskAssessmentPage() {
         risk_level: resultData.riskLevel,
         top_factors: resultData.topFactors || [],
       }]);
+      if (saveError) throw saveError;
       setSaved(true);
     } catch (dbErr) {
       console.warn('Could not save to Supabase', dbErr);
