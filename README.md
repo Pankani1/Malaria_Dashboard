@@ -76,6 +76,7 @@ cp .env.example .env.local
 -- supabase/schema.sql
 -- supabase/migrations/001_intelligence_schema.sql
 -- supabase/migrations/002_security_and_provenance_fixes.sql
+-- supabase/migrations/003_geography_indicators_provenance.sql
 ```
 
 ### Staff accounts
