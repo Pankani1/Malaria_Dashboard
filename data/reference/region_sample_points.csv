@@ -1,0 +1,19 @@
+# One climate sample point per region: the regional capital, coordinates approximate (about 0.01 degree).
+# This is a point, not a regional average. Replace with area means once boundaries are loaded.
+region,place,latitude,longitude
+Greater Accra,Accra,5.6037,-0.1870
+Ashanti,Kumasi,6.6885,-1.6244
+Eastern,Koforidua,6.0941,-0.2591
+Central,Cape Coast,5.1053,-1.2466
+Western,Sekondi-Takoradi,4.9340,-1.7137
+Northern,Tamale,9.4075,-0.8534
+Upper East,Bolgatanga,10.7856,-0.8514
+Upper West,Wa,10.0601,-2.5099
+Volta,Ho,6.6008,0.4713
+Oti,Dambai,8.0667,0.1833
+Western North,Sefwi Wiawso,6.2000,-2.4833
+Ahafo,Goaso,6.8000,-2.5167
+Bono,Sunyani,7.3349,-2.3123
+Bono East,Techiman,7.5833,-1.9333
+Savannah,Damongo,9.0833,-1.8167
+North East,Nalerigu,10.5333,-0.3667
