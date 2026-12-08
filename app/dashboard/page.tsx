@@ -6,8 +6,11 @@ import { GHANA_REGIONS, type ForecastResponse, type RegionRiskItem } from '@/lib
 import { RegionalHeatmap } from '@/components/RegionalHeatmap';
 import { ClimateCorrelationChart } from '@/components/ClimateCorrelationChart';
 
-const PANEL = 'bg-slate-900/80 border border-slate-800/90 rounded-2xl p-5';
-const FIELD = 'bg-slate-950 border border-slate-800 text-white text-xs rounded-xl px-3 py-2';
+import { PageHeader, Panel, Stat, Notice } from '@/components/ui/Page';
+import { ProvenanceBadge } from '@/components/ui/Provenance';
+
+const FIELD = 'rounded-md border border-slate-700 bg-surface px-3 py-2 text-sm text-slate-50';
+const BTN = 'rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-50';
 
 export default function DashboardPage() {
   const [region, setRegion] = useState('All Ghana');
@@ -71,84 +74,77 @@ export default function DashboardPage() {
     URL.revokeObjectURL(url);
   };
 
-  const cards = result && lastObserved ? [
-    { label: `Cases, ${lastObserved.date}`, value: lastObserved.cases.toLocaleString(), note: 'Synthetic, not real surveillance' },
-    { label: `Forecast, ${result.forecast[0].date}`, value: result.forecast[0].predictedCases.toLocaleString(), note: `PREDICTED: ${result.forecast[0].lower.toLocaleString()} to ${result.forecast[0].upper.toLocaleString()}` },
-    { label: 'Test error (MAPE)', value: result.metrics.test.mape === null ? 'n/a' : `${result.metrics.test.mape}%`, note: `MAE ${result.metrics.test.mae.toLocaleString()}, RMSE ${result.metrics.test.rmse.toLocaleString()}` },
-    { label: 'Model', value: result.model, note: `Trained ${result.training_period}` },
-  ] : [];
-
+  const first = result?.forecast[0];
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6 text-slate-100">
-      <div>
-        <h1 className="text-3xl font-black text-white">Malaria trends and forecast</h1>
-        <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-          Development data: every case and climate figure here is synthetic. None is a real Ghana health statistic.
-        </p>
+    <>
+      <PageHeader title="Trends and forecast"
+        lead="Monthly cases with a forecast whose error was measured on months the model had not seen." />
+      <div className="mb-6">
+        <Notice title="Development data">Every case figure here is synthetic. None is a real Ghana health statistic.</Notice>
       </div>
 
-      <div className={`${PANEL} flex flex-wrap items-end gap-4`}>
-        <label className="text-xs text-slate-400">
-          <span className="block mb-1">Region</span>
+      <div className="mb-6 flex flex-wrap items-end gap-4 rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <label className="text-sm text-slate-400">
+          <span className="mb-1 block">Region</span>
           <select className={FIELD} value={region} onChange={e => select(e.target.value)}>
             {GHANA_REGIONS.map(r => <option key={r}>{r}</option>)}
           </select>
         </label>
-        <label className="text-xs text-slate-400">
-          <span className="block mb-1">Months ahead</span>
+        <label className="text-sm text-slate-400">
+          <span className="mb-1 block">Months ahead</span>
           <select className={FIELD} value={horizon} onChange={e => setHorizon(Number(e.target.value))}>
             {[1, 3, 6, 9, 12].map(n => <option key={n}>{n}</option>)}
           </select>
         </label>
-        <button className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-50" disabled={loading} onClick={() => load(region, horizon)}>
+        <button className={`${BTN} bg-brand-400 !text-white`} style={{ color: '#fff' }} disabled={loading} onClick={() => load(region, horizon)}>
           {loading ? 'Forecasting…' : 'Run forecast'}
         </button>
-        <button className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold disabled:opacity-50" disabled={!result} onClick={exportCsv}>
+        <button className={`${BTN} border border-slate-700 text-slate-100 hover:bg-slate-800/60`} disabled={!result} onClick={exportCsv}>
           Export CSV
         </button>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
+      {error && <div role="alert" className="mb-6"><Notice title="Forecast unavailable">{error}</Notice></div>}
 
-      {result && (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {cards.map(c => (
-              <div key={c.label} className={PANEL}>
-                <p className="text-[11px] uppercase tracking-wider text-slate-400">{c.label}</p>
-                <p className="mt-2 text-2xl font-black text-white">{c.value}</p>
-                <p className="mt-1 text-xs text-slate-400">{c.note}</p>
-              </div>
-            ))}
+      {result && lastObserved && first && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label={`Cases, ${lastObserved.date}`} value={lastObserved.cases.toLocaleString()} sub="Latest month in the data"
+              badge={<ProvenanceBadge kind="OBSERVED" synthetic />} />
+            <Stat label={`Forecast, ${first.date}`} value={first.predictedCases.toLocaleString()}
+              sub={`${first.lower.toLocaleString()} to ${first.upper.toLocaleString()}`} badge={<ProvenanceBadge kind="PREDICTED" />} />
+            <Stat label="Test error (MAPE)" value={result.metrics.test.mape === null ? 'n/a' : `${result.metrics.test.mape}%`}
+              sub={`MAE ${result.metrics.test.mae.toLocaleString()}, RMSE ${result.metrics.test.rmse.toLocaleString()}`} />
+            <Stat label="Model" value={result.model} sub={`Trained ${result.training_period}`} />
           </div>
 
-          <div className={PANEL}>
-            <h2 className="text-lg font-bold">History and forecast ({result.region})</h2>
-            <p className="mb-4 text-xs text-slate-400">
-              Shaded band: {result.metrics.interval_level * 100}% empirical interval. It covered {Math.round(result.metrics.interval_test_coverage * 100)}% of
-              values in the test period ({result.metrics.test_period}). Forecasts are not confirmed cases.
+          <Panel title={`History and forecast, ${result.region}`}
+            note={`${Math.round(result.metrics.interval_test_coverage * 100)}% of test values fell inside the ${result.metrics.interval_level * 100}% band`}>
+            <p className="mb-4 max-w-3xl text-sm text-slate-400">
+              Solid line: monthly history (synthetic). Dashed line and band: forecast and its {result.metrics.interval_level * 100}% interval.
+              Coverage was measured over {result.metrics.test_period}. A forecast is not a count of confirmed cases.
             </p>
-            <div className="h-80">
+            <div className="h-80" role="img" aria-label={`Line chart of monthly cases and forecast for ${result.region}`}>
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={chart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="date" stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 12 }} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Area dataKey="range" stroke="none" fill="#f59e0b" fillOpacity={0.18} name="Prediction interval" />
-                  <Line dataKey="cases" stroke="#38bdf8" strokeWidth={3} dot={false} name="Historical (synthetic)" />
-                  <Line dataKey="predicted" stroke="#f59e0b" strokeWidth={3} strokeDasharray="5 5" name="Predicted" />
+                <ComposedChart data={chart} margin={{ left: 0, right: 8 }}>
+                  <CartesianGrid stroke="#DDE3E0" vertical={false} />
+                  <XAxis dataKey="date" stroke="#6F7B76" tick={{ fontSize: 12, fill: '#54605B' }} minTickGap={32} />
+                  <YAxis stroke="#6F7B76" tick={{ fontSize: 12, fill: '#54605B' }} width={56} />
+                  <Tooltip contentStyle={{ backgroundColor: '#fff', borderColor: '#C9D1CD', borderRadius: 6, fontSize: 13 }} />
+                  <Legend wrapperStyle={{ fontSize: 13 }} />
+                  <Area dataKey="range" stroke="none" fill="#633FA4" fillOpacity={0.14} name="Forecast interval" isAnimationActive={false} />
+                  <Line dataKey="cases" stroke="#0F6B5C" strokeWidth={2} dot={false} name="History (synthetic)" isAnimationActive={false} />
+                  <Line dataKey="predicted" stroke="#633FA4" strokeWidth={2} strokeDasharray="6 4" dot={false} name="Forecast" isAnimationActive={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </Panel>
 
           <ClimateCorrelationChart historyData={history} />
-        </>
+        </div>
       )}
 
-      {regions.length > 0 && <RegionalHeatmap regions={regions} selectedRegion={region} onSelectRegion={select} />}
-    </div>
+      {regions.length > 0 && <div className="mt-6"><RegionalHeatmap regions={regions} selectedRegion={region} onSelectRegion={select} /></div>}
+    </>
   );
 }

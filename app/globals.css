@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
 @tailwind base;
@@ -6,34 +6,41 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --page: 244 246 245;  --surface: 255 255 255;  --ink: 17 26 23;
+  /* neutrals, light to dark = slate-950 (page) ... slate-50 (strongest ink) */
+  --slate-950: 244 246 245; --slate-900: 255 255 255; --slate-800: 221 227 224; --slate-700: 201 209 205;
+  --slate-600: 160 171 166; --slate-500: 111 123 118; --slate-400: 84 96 91; --slate-300: 63 74 70;
+  --slate-200: 43 53 49; --slate-100: 26 35 33; --slate-50: 17 26 23;
+  /* brand: deep teal. Text uses 400/500 which must hold 4.5:1 on white */
+  --brand-300: 94 163 150; --brand-400: 15 107 92; --brand-500: 15 107 92; --brand-600: 10 82 70;
+  --ok-300: 90 160 120; --ok-400: 22 120 62; --ok-500: 22 120 62; --ok-600: 16 92 48;
+  --warn-300: 214 160 70; --warn-400: 154 88 6; --warn-500: 176 100 8; --warn-600: 130 72 4;
+  --bad-300: 230 120 110; --bad-400: 180 35 24; --bad-500: 196 40 28; --bad-600: 150 28 20;
+  --pred-300: 160 130 210; --pred-400: 99 63 164; --pred-500: 99 63 164; --pred-600: 78 48 134;
+  /* provenance classes */
+  --c-observed: 15 107 92; --c-estimated: 176 100 8; --c-calculated: 52 98 160; --c-predicted: 99 63 164;
+  font-family: 'Public Sans', system-ui, sans-serif;
 }
 
-body {
-  background-color: #080d1a;
-  color: #f1f5f9;
-}
-
-/* Material symbols outlined alignment */
+body { background: rgb(var(--page)); color: rgb(var(--slate-100)); }
+h1, h2, .font-serif { font-family: Newsreader, Georgia, serif; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid rgb(var(--brand-400)); outline-offset: 2px; border-radius: 4px; }
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  vertical-align: middle;
-  line-height: 1;
+  display: inline-block; vertical-align: middle; line-height: 1;
 }
+/* Estimated and predicted values are drawn differently from observed ones, in charts and swatches. */
+.hatch-estimated { background-image: repeating-linear-gradient(45deg, rgb(var(--c-estimated)) 0 2px, transparent 2px 5px); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #090d16;
-}
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
+/* Legacy staff pages were written in a heavier "dark dashboard" style. These rules bring them in line
+   with the system (readable size, sentence case, restrained radius) until each page is rebuilt. */
+.uppercase { text-transform: none; letter-spacing: normal; }
+.tracking-wider, .tracking-widest, .tracking-tight { letter-spacing: normal; }
+.text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 0.75rem; line-height: 1rem; }
+.font-black, .font-extrabold { font-weight: 700; }
+.rounded-2xl { border-radius: 0.5rem; }
+.rounded-xl { border-radius: 0.375rem; }
+.shadow-xl, .shadow-lg, .shadow-sm { box-shadow: none; }
+.backdrop-blur-xl, .backdrop-blur-sm, .backdrop-blur { backdrop-filter: none; }
+select, input, textarea { color: rgb(var(--slate-50)); }

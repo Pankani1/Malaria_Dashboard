@@ -9,3 +9,4 @@ ml-service/app/models/*.joblib
 data/*.csv
 data/cell_images/
 .pytest_cache/
+data/raw/

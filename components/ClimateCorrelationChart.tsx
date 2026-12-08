@@ -1,56 +1,45 @@
+'use client';
 import React from 'react';
-import {
-  ComposedChart,
-  Line,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Panel } from '@/components/ui/Page';
 
-interface ClimateCorrelationProps {
-  historyData: any[];
-}
+interface Props { historyData: any[] }
 
-export const ClimateCorrelationChart: React.FC<ClimateCorrelationProps> = ({ historyData }) => {
-  const formattedData = historyData.slice(-12).map((item) => ({
-    date: item.date,
-    cases: item.cases,
-    rainfall: item.rainfall_mm,
-    temperature: item.temp_c,
-  }));
+const AXIS = { stroke: '#6F7B76', tick: { fontSize: 12, fill: '#54605B' } };
+const TIP = { contentStyle: { backgroundColor: '#fff', borderColor: '#C9D1CD', borderRadius: 6, fontSize: 13 } };
 
+/** Two stacked charts on one time axis instead of one chart with two y-scales. */
+export const ClimateCorrelationChart: React.FC<Props> = ({ historyData }) => {
+  const data = historyData.slice(-12).map((i) => ({ date: i.date, cases: i.cases, rainfall: i.rainfall_mm }));
   return (
-    <div className="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 shadow-xl backdrop-blur-xl">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-800/80 mb-4">
-        <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-blue-400">rainy</span>
-            <span>Rainfall and cases (synthetic)</span>
-          </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Last 12 months side by side. The data is generated, and co-movement does not show causation.
-          </p>
+    <Panel title="Rainfall and cases, last 12 months"
+      note="Synthetic data. Co-movement does not show causation.">
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-slate-300">Cases</p>
+        <div className="h-40" role="img" aria-label="Line chart of monthly cases, last 12 months">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} syncId="climate" margin={{ left: 0, right: 8 }}>
+              <CartesianGrid stroke="#DDE3E0" vertical={false} />
+              <XAxis dataKey="date" hide />
+              <YAxis {...AXIS} width={56} />
+              <Tooltip {...TIP} />
+              <Line dataKey="cases" name="Cases (synthetic)" stroke="#0F6B5C" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="pt-2 text-sm font-medium text-slate-300">Rainfall (mm)</p>
+        <div className="h-40" role="img" aria-label="Bar chart of monthly rainfall, last 12 months">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} syncId="climate" margin={{ left: 0, right: 8 }}>
+              <CartesianGrid stroke="#DDE3E0" vertical={false} />
+              <XAxis dataKey="date" {...AXIS} minTickGap={24} />
+              <YAxis {...AXIS} width={56} />
+              <Tooltip {...TIP} />
+              <Bar dataKey="rainfall" name="Rainfall mm (synthetic)" fill="#3462A0" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
-
-      <div className="h-72 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={formattedData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="date" stroke="#94a3b8" tick={{ fontSize: 11 }} />
-            <YAxis yAxisId="left" stroke="#38bdf8" label={{ value: 'Cases', angle: -90, position: 'insideLeft', fill: '#38bdf8', fontSize: 11 }} />
-            <YAxis yAxisId="right" orientation="right" stroke="#60a5fa" label={{ value: 'Rainfall (mm)', angle: 90, position: 'insideRight', fill: '#60a5fa', fontSize: 11 }} />
-            <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px' }} />
-            <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
-            <Bar yAxisId="right" dataKey="rainfall" fill="#3b82f6" opacity={0.4} name="Rainfall (mm)" radius={[4, 4, 0, 0]} />
-            <Line yAxisId="left" type="monotone" dataKey="cases" stroke="#f43f5e" strokeWidth={3} name="Malaria Cases" dot={{ r: 4 }} />
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    </Panel>
   );
 };
