@@ -1,91 +1,48 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { HeartPulse } from 'lucide-react';
+import { NavLinks } from '@/components/ui/NavLinks';
 
 export const metadata: Metadata = {
-  title: 'Ghana Malaria Intelligence Platform',
-  description: 'Ghana malaria intelligence platform for malaria forecasting and statistical anomaly detection. Development prototype using synthetic data.',
+  title: 'Ghana Malaria Intelligence',
+  description: 'Malaria surveillance, forecasting and potential-anomaly review for Ghana. Development prototype; the figures shown are synthetic until real data is loaded.',
 };
+
+function Brand() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5">
+      <span className="grid h-8 w-8 place-items-center rounded-md bg-brand-400">
+        <HeartPulse size={18} color="#fff" aria-hidden />
+      </span>
+      <span className="leading-tight">
+        <span className="block font-serif text-base font-semibold text-slate-50">Ghana Malaria Intelligence</span>
+        <span className="block text-xs text-slate-400">Development prototype</span>
+      </span>
+    </Link>
+  );
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark font-sans antialiased">
-      <body className="bg-[#080d1a] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
-        {/* Background Subtle Gradient Blobs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/3 -right-40 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl"></div>
-        </div>
-
-        {/* Header Navbar */}
-        <header className="sticky top-0 z-50 bg-[#080d1a]/85 border-b border-slate-800/80 backdrop-blur-xl transition-all">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-500 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-all">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-cyan-400 text-lg group-hover:rotate-12 transition-transform">
-                    health_and_safety
-                  </span>
-                </div>
-              </div>
-              <div className="hidden sm:block">
-                <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-sm tracking-tight text-white group-hover:text-cyan-400 transition-colors">
-                    Ghana Malaria Intelligence
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    DEV
-                  </span>
-                </div>
-                <span className="block text-[9px] text-slate-400 font-medium">
-                  Development prototype • synthetic data
-                </span>
-              </div>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex items-center gap-0.5 overflow-x-auto">
-              {/* Analytics */}
-              <Link href="/dashboard"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-cyan-400 text-base">monitoring</span>
-                <span className="hidden md:inline">Forecast</span>
-              </Link>
-
-              {/* Divider */}
-              <span className="w-px h-5 bg-slate-800 mx-1 hidden sm:block" />
-
-              <Link href="/dashboard/anomalies"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-amber-500/40 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-amber-400 text-base">crisis_alert</span>
-                <span className="hidden md:inline">Anomalies</span>
-              </Link>
-
-              <Link href="/dashboard/data-sources"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-emerald-500/40 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-emerald-400 text-base">verified</span>
-                <span className="hidden md:inline">Data Sources</span>
-              </Link>
-              <Link href="/admin" className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white whitespace-nowrap">Staff</Link>
-            </nav>
-          </div>
+    <html lang="en" className="font-sans antialiased">
+      <body className="min-h-screen bg-page text-slate-100">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-3">Skip to content</a>
+        <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-8 border-r border-slate-800 bg-slate-900 px-4 py-5 md:flex">
+          <Brand />
+          <NavLinks />
+          <p className="mt-auto text-xs leading-relaxed text-slate-500">
+            Climate data: Weather data by{' '}
+            <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).
+          </p>
+        </aside>
+        <header className="border-b border-slate-800 bg-slate-900 pt-3 md:hidden">
+          <div className="px-4 pb-2"><Brand /></div>
+          <NavLinks horizontal />
         </header>
-
-        {/* Main Content */}
-        <main className="flex-1 relative z-10 pb-16">{children}</main>
-
-        {/* Footer */}
-        <footer className="relative z-10 border-t border-slate-800/60 bg-[#060913] py-5 text-center text-xs text-slate-400">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-slate-400">
-              <span className="material-symbols-outlined text-cyan-400 text-base">verified</span>
-              <span>© 2026 Ghana Malaria Analytics & Prediction System</span>
-            </div>
-            <span className="text-[11px] text-slate-500">Development prototype using synthetic data</span>
-          </div>
-        </footer>
+        <main id="main" className="md:pl-60">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</div>
+        </main>
       </body>
     </html>
   );

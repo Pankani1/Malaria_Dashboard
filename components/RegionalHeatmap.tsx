@@ -28,13 +28,13 @@ export const RegionalHeatmap: React.FC<RegionalHeatmapProps> = ({
   const getBadgeColor = (level: string) => {
     switch (level) {
       case 'Severe':
-        return 'bg-red-500 text-white';
+        return 'bg-red-500 text-[#fff]';
       case 'High':
-        return 'bg-amber-500 text-slate-950';
+        return 'bg-amber-500 text-[#fff]';
       case 'Moderate':
-        return 'bg-yellow-500 text-slate-950';
+        return 'bg-yellow-500 text-[#fff]';
       default:
-        return 'bg-emerald-500 text-slate-950';
+        return 'bg-emerald-500 text-[#fff]';
     }
   };
 
@@ -43,7 +43,6 @@ export const RegionalHeatmap: React.FC<RegionalHeatmapProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800/80 mb-5 gap-3">
         <div>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-cyan-400">map</span>
             <span>Incidence by region, latest calendar year to date (synthetic, CALCULATED)</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -66,7 +65,7 @@ export const RegionalHeatmap: React.FC<RegionalHeatmapProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {regions.map((r) => {
           const isSelected = selectedRegion === r.region;
           return (
@@ -97,13 +96,13 @@ export const RegionalHeatmap: React.FC<RegionalHeatmapProps> = ({
               <div className="space-y-1 text-xs text-slate-300">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-xs">speed</span> Rate:
+                    Rate:
                   </span>
                   <span className="font-semibold text-white">{r.incidence_rate_per_100k} /100k</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-xs">group</span> Cases:
+                    Cases:
                   </span>
                   <span className="font-semibold text-white">{r.cases.toLocaleString()}</span>
                 </div>

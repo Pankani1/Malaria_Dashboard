@@ -26,3 +26,10 @@ no duplicates, regions must sum to the published national total 30,832,019.
 - Climate is the regional capital's grid cell, not a regional average.
 - Tests use fixtures shaped like the real responses; no live call has been tested.
 Attribution required on any page showing climate data: "Weather data by Open-Meteo.com" (CC BY 4.0).
+
+## UI design system (phase 4)
+Tokens are RGB channels in `app/globals.css`, mapped in `tailwind.config.js`. Provenance classes have fixed colours and
+icons (`components/ui/Provenance.tsx`): Observed teal, Estimated amber, Calculated blue, Predicted violet. History is a
+solid line, forecasts dashed with an interval band. Older staff pages (cases, alerts, stock, ...) follow the light theme
+through a palette remap and a normalising block in globals.css; they still use the Material Symbols icon font and have
+not been rebuilt.
