@@ -44,10 +44,10 @@ export const RegionalHeatmap: React.FC<RegionalHeatmapProps> = ({
         <div>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <span className="material-symbols-outlined text-cyan-400">map</span>
-            <span>Ghana Regional Outbreak Risk Matrix</span>
+            <span>Incidence by region, latest calendar year to date (synthetic, CALCULATED)</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Select an administrative region to filter forecast models and targeted public health interventions.
+            Select a region to forecast it. Bands use unvalidated thresholds on generated data.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs font-semibold">

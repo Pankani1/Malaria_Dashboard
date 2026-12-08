@@ -67,9 +67,9 @@ export interface DataProvenance {
 export interface MalariaSummary {
   period: string;             // e.g. "2026-07"
   region?: string;            // undefined = national aggregate
-  reported_confirmed_cases: number;
+  reported_confirmed_cases: number | null;
   who_estimated_cases?: number;
-  malaria_deaths: number;
+  malaria_deaths: number | null;
   incidence_per_1000?: number;
   mortality_per_100k?: number;
   test_positivity_rate?: number;

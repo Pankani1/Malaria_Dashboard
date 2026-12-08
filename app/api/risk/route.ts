@@ -7,19 +7,7 @@ export async function GET() {
     return NextResponse.json(data);
   } catch (err: any) {
     console.error('Risk API error:', err);
-    return NextResponse.json({
-      regions: [
-        { region: 'Upper West', population: 900000, cases: 35000, incidence_rate_per_100k: 3888.9, risk_level: 'Severe', under_5_percentage: 44.2, recommendation: 'Prioritize Immediate Indoor Residual Spraying (IRS) & Emergency ITN mass distribution.' },
-        { region: 'North East', population: 650000, cases: 24000, incidence_rate_per_100k: 3692.3, risk_level: 'Severe', under_5_percentage: 43.8, recommendation: 'Prioritize Immediate Indoor Residual Spraying (IRS) & Emergency ITN mass distribution.' },
-        { region: 'Upper East', population: 1300000, cases: 46000, incidence_rate_per_100k: 3538.5, risk_level: 'Severe', under_5_percentage: 42.1, recommendation: 'Prioritize Immediate Indoor Residual Spraying (IRS) & Emergency ITN mass distribution.' },
-        { region: 'Northern', population: 1900000, cases: 62000, incidence_rate_per_100k: 3263.2, risk_level: 'Severe', under_5_percentage: 45.0, recommendation: 'Prioritize Immediate Indoor Residual Spraying (IRS) & Emergency ITN mass distribution.' },
-        { region: 'Western', population: 2100000, cases: 58000, incidence_rate_per_100k: 2761.9, risk_level: 'High', under_5_percentage: 41.5, recommendation: 'Deploy targeted Seasonal Malaria Chemoprevention (SMC) & increase ACT clinical stock.' },
-        { region: 'Ashanti', population: 5400000, cases: 110000, incidence_rate_per_100k: 2037.0, risk_level: 'High', under_5_percentage: 40.2, recommendation: 'Deploy targeted Seasonal Malaria Chemoprevention (SMC) & increase ACT clinical stock.' },
-        { region: 'Greater Accra', population: 5450000, cases: 52000, incidence_rate_per_100k: 954.1, risk_level: 'Moderate', under_5_percentage: 36.5, recommendation: 'Enhance community bed net usage campaigns & larviciding in vector breeding sites.' }
-      ],
-      high_risk_count: 6,
-      total_national_cases: 1842500
-    });
+    return NextResponse.json({ error: 'Risk summary unavailable' }, { status: 503 });
   }
 }
 

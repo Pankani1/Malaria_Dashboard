@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       if (mlRes.ok) {
         const mlData = await mlRes.json();
         return NextResponse.json({
-          data: mlData,
+          data: mlData.data,
           meta: {
             source: 'fastapi-ml-service',
             note: 'SYNTHETIC climate data from ML service CSV. For production, integrate actual CHIRPS/ERA5 datasets.',

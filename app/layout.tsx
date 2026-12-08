@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Ghana Malaria Intelligence Platform | GHS Analytics',
-  description: 'Ghana malaria intelligence platform combining surveillance data, WHO estimates, climate analysis, ML forecasting and statistical anomaly detection. Powered by Supabase and FastAPI.',
+  title: 'Ghana Malaria Intelligence Platform',
+  description: 'Ghana malaria intelligence platform for malaria forecasting and statistical anomaly detection. Development prototype using synthetic data.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -36,11 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     Ghana Malaria Intelligence
                   </span>
                   <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    GHS
+                    DEV
                   </span>
                 </div>
                 <span className="block text-[9px] text-slate-400 font-medium">
-                  WHO • UNICEF • Supabase
+                  Development prototype • synthetic data
                 </span>
               </div>
             </Link>
@@ -52,51 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
                 <span className="material-symbols-outlined text-cyan-400 text-base">monitoring</span>
                 <span className="hidden md:inline">Forecast</span>
-              </Link>
-
-              <Link href="/risk-assessment"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-amber-400 text-base">clinical_notes</span>
-                <span className="hidden md:inline">Risk Screen</span>
-              </Link>
-
-              <Link href="/image-diagnosis"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-emerald-400 text-base">biotech</span>
-                <span className="hidden md:inline">Diagnosis</span>
-              </Link>
-
-              {/* Divider */}
-              <span className="w-px h-5 bg-slate-800 mx-1 hidden sm:block" />
-
-              <Link href="/cases"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-cyan-400 text-base">assignment</span>
-                <span className="hidden md:inline">Cases</span>
-              </Link>
-
-              <Link href="/alerts"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-amber-400 text-base">notifications_active</span>
-                <span className="hidden md:inline">Alerts</span>
-              </Link>
-
-              <Link href="/patients"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-amber-400 text-base">people</span>
-                <span className="hidden md:inline">Patients</span>
-              </Link>
-
-              <Link href="/stock"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-purple-400 text-base">medication</span>
-                <span className="hidden md:inline">Drug Stock</span>
-              </Link>
-
-              <Link href="/interventions"
-                className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-transparent hover:border-slate-700 transition-all flex items-center gap-1.5 whitespace-nowrap">
-                <span className="material-symbols-outlined text-emerald-400 text-base">volunteer_activism</span>
-                <span className="hidden md:inline">Interventions</span>
               </Link>
 
               {/* Divider */}
@@ -113,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="material-symbols-outlined text-emerald-400 text-base">verified</span>
                 <span className="hidden md:inline">Data Sources</span>
               </Link>
+              <Link href="/admin" className="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white whitespace-nowrap">Staff</Link>
             </nav>
           </div>
         </header>
@@ -127,19 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="material-symbols-outlined text-cyan-400 text-base">verified</span>
               <span>© 2026 Ghana Malaria Analytics & Prediction System</span>
             </div>
-            <div className="flex items-center gap-4 text-[11px]">
-              <span className="flex items-center gap-1.5 text-slate-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                FastAPI ML Engine
-              </span>
-              <span className="text-slate-700">•</span>
-              <span className="flex items-center gap-1.5 text-slate-400">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                Supabase Connected
-              </span>
-              <span className="text-slate-700">•</span>
-              <span className="text-slate-500">16 Ghana Regions</span>
-            </div>
+            <span className="text-[11px] text-slate-500">Development prototype using synthetic data</span>
           </div>
         </footer>
       </body>

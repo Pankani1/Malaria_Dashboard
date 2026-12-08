@@ -300,7 +300,7 @@ CREATE POLICY "Public can read malaria observations"
 
 CREATE POLICY "Admins can write malaria observations"
   ON malaria_observations FOR INSERT
-  USING (
+  WITH CHECK (
     EXISTS (
       SELECT 1 FROM profiles
       WHERE profiles.id = auth.uid()

@@ -29,10 +29,10 @@ export const ClimateCorrelationChart: React.FC<ClimateCorrelationProps> = ({ his
         <div>
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <span className="material-symbols-outlined text-blue-400">rainy</span>
-            <span>Climate Factor Correlation (Rainfall vs Transmission)</span>
+            <span>Rainfall and cases (synthetic)</span>
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Observing the 1–2 month lag between heavy rainfall (vector breeding) and malaria case surges.
+            Last 12 months side by side. The data is generated, and co-movement does not show causation.
           </p>
         </div>
       </div>

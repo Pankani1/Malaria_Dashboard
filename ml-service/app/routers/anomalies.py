@@ -13,7 +13,6 @@ LANGUAGE POLICY:
 """
 
 from datetime import date
-from pathlib import Path
 from typing import Optional
 import math
 import numpy as np
@@ -21,9 +20,10 @@ import pandas as pd
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
+from app import data
+
 router = APIRouter()
 
-DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "ghana_malaria_monthly.csv"
 
 ZSCORE_THRESHOLD_MINOR = 2.0
 ZSCORE_THRESHOLD_MODERATE = 2.5
@@ -98,7 +98,7 @@ def detect_anomalies(
     They require verification by qualified public health personnel.
     They do NOT constitute official outbreak declarations.
     """
-    if not DATA_PATH.exists():
+    if not data.MONTHLY_CSV.exists():
         return AnomalyResponse(
             anomalies=[],
             method_description="Seasonal baseline z-score",
@@ -106,7 +106,7 @@ def detect_anomalies(
             note="No data available. Run: python data/generate_datasets.py",
         )
 
-    df = pd.read_csv(DATA_PATH)
+    df = pd.read_csv(data.MONTHLY_CSV)
     
     if region and region not in ["All Ghana", "Ghana"]:
         df_work = df[df["region"] == region].copy()
@@ -121,7 +121,7 @@ def detect_anomalies(
     df_work = df_work.sort_values(["region", "year", "month"])
     
     current_year = df_work["year"].max()
-    baseline_min_year = current_year - lookback_years - 1
+    baseline_min_year = current_year - lookback_years
     baseline_max_year = current_year - 1  # Exclude current year from baseline
     
     anomalies_found = []

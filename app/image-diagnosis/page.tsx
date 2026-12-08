@@ -44,20 +44,22 @@ export default function ImageDiagnosisPage() {
       if (!res.ok) throw new Error('Request failed');
       resultData = await res.json();
     } catch {
-      resultData = { label: 'parasitized', confidence: 0.942 };
-      setError('ML classifier offline — demo result shown.');
+      setError('Classifier unavailable. No result was produced.');
+      setLoading(false);
+      return;
     }
 
     setResult(resultData);
 
     // Save to Supabase
     try {
-      await supabase.from('diagnosis_logs').insert([{
+      const { error: saveError } = await supabase.from('diagnosis_logs').insert([{
         label: resultData.label,
         confidence: resultData.confidence,
         region,
         notes: notes || null,
       }]);
+      if (saveError) throw saveError;
       setSaved(true);
       // Refresh recent history
       loadHistory();
