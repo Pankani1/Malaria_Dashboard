@@ -14,10 +14,25 @@ NOTE: This service communicates server-to-server with Next.js only.
 Do NOT expose this service directly to the public internet.
 """
 
-from fastapi import FastAPI
+import hmac
+import os
+
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import forecast, risk, classify, anomalies, environment
+
+def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    """Every route except /health needs the shared key (set ML_SERVICE_API_KEY on both sides).
+    Local development without a key must be requested explicitly with ML_SERVICE_INSECURE_DEV=1."""
+    expected = os.environ.get("ML_SERVICE_API_KEY")
+    if not expected:
+        if os.environ.get("ML_SERVICE_INSECURE_DEV") == "1":
+            return
+        raise HTTPException(503, "ML_SERVICE_API_KEY is not configured on the service")
+    if not x_api_key or not hmac.compare_digest(x_api_key, expected):
+        raise HTTPException(401, "Missing or invalid API key")
+
 
 app = FastAPI(
     title="Ghana Malaria Intelligence — ML Service",
@@ -35,14 +50,14 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
 
-app.include_router(forecast.router, prefix="/forecast", tags=["Forecasting"])
-app.include_router(risk.router, prefix="/risk", tags=["Risk Assessment"])
-app.include_router(classify.router, prefix="/classify", tags=["Image Classification"])
-app.include_router(anomalies.router, prefix="/anomalies", tags=["Anomaly Detection"])
-app.include_router(environment.router, prefix="/environment", tags=["Environmental Data"])
+app.include_router(forecast.router, prefix="/forecast", tags=["Forecasting"], dependencies=[Depends(require_api_key)])
+app.include_router(risk.router, prefix="/risk", tags=["Risk Assessment"], dependencies=[Depends(require_api_key)])
+app.include_router(classify.router, prefix="/classify", tags=["Image Classification"], dependencies=[Depends(require_api_key)])
+app.include_router(anomalies.router, prefix="/anomalies", tags=["Anomaly Detection"], dependencies=[Depends(require_api_key)])
+app.include_router(environment.router, prefix="/environment", tags=["Environmental Data"], dependencies=[Depends(require_api_key)])
 
 
 @app.get("/health", tags=["Health"])

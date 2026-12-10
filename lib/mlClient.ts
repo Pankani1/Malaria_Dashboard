@@ -98,10 +98,15 @@ export interface ClassifyResponse {
   confidence: number;
 }
 
+function authHeaders(): Record<string, string> {
+  const key = process.env.ML_SERVICE_API_KEY;
+  return { 'Content-Type': 'application/json', ...(key ? { 'X-API-Key': key } : {}) };
+}
+
 async function postJSON<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${ML_SERVICE_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders(),
     body: JSON.stringify(body),
     cache: 'no-store',
   });
@@ -117,7 +122,7 @@ async function postJSON<T>(path: string, body: unknown): Promise<T> {
 async function getJSON<T>(path: string): Promise<T> {
   const res = await fetch(`${ML_SERVICE_URL}${path}`, {
     method: 'GET',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders(),
     cache: 'no-store',
   });
 

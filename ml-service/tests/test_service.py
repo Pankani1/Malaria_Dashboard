@@ -1,4 +1,5 @@
 import base64
+import os
 import io
 
 import numpy as np
@@ -11,7 +12,8 @@ from app import data, forecasting
 from app.main import app
 from app.routers import classify
 
-client = TestClient(app)
+os.environ["ML_SERVICE_API_KEY"] = "test-key"
+client = TestClient(app, headers={"X-API-Key": "test-key"})
 
 
 @pytest.fixture

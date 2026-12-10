@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Database, LineChart, Lock, Siren, type LucideIcon } from 'lucide-react';
+import { Database, FileCheck2, LineChart, Lock, Siren, type LucideIcon } from 'lucide-react';
 
 const GROUPS = [
   { label: 'Surveillance', items: [
@@ -10,6 +10,7 @@ const GROUPS = [
   ]},
   { label: 'Evidence', items: [
     { href: '/dashboard/data-sources', Icon: Database, text: 'Data sources' },
+    { href: '/dashboard/imports', Icon: FileCheck2, text: 'Data imports' },
   ]},
   { label: 'Staff', items: [
     { href: '/admin', Icon: Lock, text: 'Staff area' },
